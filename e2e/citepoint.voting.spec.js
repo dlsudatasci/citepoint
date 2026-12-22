@@ -61,6 +61,10 @@ async function _expandPanel() {
 }
 
 async function mockLogin(handle = '@testuser') {
+    // content/username.js reads the cached handle from the page's localStorage
+    if (page && !page.isClosed()) {
+        await page.evaluate(h => localStorage.setItem('youtubeUsername', h), handle).catch(() => {});
+    }
     const sw = context.serviceWorkers().find(w => w.url().includes(EXTENSION_ID));
     if (sw) {
         await sw.evaluate((h) =>
@@ -70,6 +74,9 @@ async function mockLogin(handle = '@testuser') {
 }
 
 async function clearLogin() {
+    if (page && !page.isClosed()) {
+        await page.evaluate(() => localStorage.removeItem('youtubeUsername')).catch(() => {});
+    }
     const sw = context.serviceWorkers().find(w => w.url().includes(EXTENSION_ID));
     if (sw) {
         await sw.evaluate(() =>
